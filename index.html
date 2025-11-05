@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Apna Typing Master</title>
+  <style>
+    :root{ --accent:#2f66f0; --muted:#375a7f; --bg:#eef7ff; --card:#ffffff; --shadow: 0 18px 40px rgba(20,30,60,0.08); --radius:14px; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Roboto,Arial;background:linear-gradient(180deg,#eef7ff 0%, #ffffff 60%); color:#123; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:28px;}
+    header{position:fixed; right:28px; top:18px; display:flex; gap:12px; z-index:20}
+    a.link{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--accent);border:1px solid rgba(47,102,240,0.12);background:rgba(255,255,255,0.6)}
+    .card{width:100%;max-width:920px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:44px 28px; text-align:center}
+    .logo{width:72px;height:72px;border-radius:50%;background:linear-gradient(180deg,#fff,#f3fbff);display:inline-flex;align-items:center;justify-content:center;margin:0 auto 6px;border:1px solid rgba(0,0,0,0.04)}
+    h1{margin:6px 0 8px;color:var(--accent);font-size:34px}
+    p.lead{margin:0 0 18px;color:#304b60}
+    .cta{display:inline-block;padding:12px 20px;background:var(--accent);color:#fff;border-radius:10px;text-decoration:none;font-weight:600;box-shadow:0 8px 20px rgba(47,102,240,0.18)}
+    footer{margin-top:26px;text-align:center;color:#6b7f8f;font-size:13px}
+    /* small responsive */
+    @media(max-width:720px){ .card{padding:24px} h1{font-size:24px} header{right:12px;top:10px} }
+  </style>
+</head>
+<body>
+  <header>
+    <!-- Top-right links as requested -->
+    <a class="link" href="admin.html">Admin</a>
+    <a class="link" href="user.html">User</a>
+  </header>
+
+  <main class="card" role="main" aria-label="Apna Typing Master home">
+    <div class="logo" aria-hidden="true">
+      <!-- simple text logo -->
+      <strong style="color:#2f66f0;font-size:20px">ATM</strong>
+    </div>
+
+    <h1>Apna Typing Master</h1>
+    <p class="lead">Practice English and Hindi typing for SSC, UPSSSC, Rajasthan LDC, and Allahabad High Court — Unicode Hindi (Mangal/Inscript) and custom font uploads (Kruti Dev) supported.</p>
+
+    <a class="cta" href="user.html">Start Typing Test</a>
+
+    <footer>© <span id="year"></span> Apna Typing Master | Designed by Yash</footer>
+  </main>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
