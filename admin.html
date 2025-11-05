@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Apna Typing Master — Admin</title>
+  <style>
+    :root{--accent:#2f66f0;--bg:#f6fbff}
+    body{margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:#08383d}
+    .topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:white;box-shadow:0 6px 20px rgba(20,30,40,0.03)}
+    .container{max-width:1100px;margin:22px auto;padding:16px}
+    .card{background:white;padding:14px;border-radius:10px;box-shadow:0 10px 30px rgba(20,30,40,0.04)}
+    input,textarea,select,button{font-size:14px;padding:8px;border-radius:8px;border:1px solid #e6f1f2}
+    textarea{min-height:100px}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:12px}
+    .list{max-height:320px;overflow:auto;border:1px solid #e6f1f2;padding:8px;border-radius:8px}
+    .item{padding:8px;border-radius:8px;border-bottom:1px solid #eef6f8}
+    .small{font-size:13px;color:#2b6f79}
+    .btn{background:var(--accent);color:white;border:none;padding:8px;border-radius:8px}
+    .ghost{background:transparent;border:1px solid #e6f1f2;padding:8px;border-radius:8px}
+    .hide{display:none}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div><strong>Apna Typing Master — Admin</strong></div>
+    <div><a href="index.html">Home</a> | <a href="user.html">User</a></div>
+  </div>
+
+  <div class="container">
+    <div id="loginCard" class="card">
+      <h3>Admin login</h3>
+      <div class="small">Enter admin password to access dashboard. (Preset: <code>admin@123</code>)</div>
+      <div style="margin-top:8px">
+        <input id="adminPass" type="password" placeholder="Admin password" />
+        <button id="adminLogin" class="btn">Login</button>
+      </div>
+    </div>
+
+    <div id="dash" class="hide">
+      <div class="grid">
+        <section class="card">
+          <h3>Manage Passages</h3>
+          <div class="small">Add exam passages (English/Hindi). These will appear for users.</div>
+          <label style="margin-top:8px">Title</label>
+          <input id="passTitle" />
+          <label style="margin-top:8px">Language</label>
+          <select id="passLang"><option value="english">English</option><option value="hindi">Hindi</option></select>
+          <label style="margin-top:8px">Text</label>
+          <textarea id="passText"></textarea>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <button id="addPass" class="btn">Add Passage</button>
+            <button id="refreshList" class="ghost">Refresh</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="font-weight:600">Existing passages</div>
+            <div id="passList" class="list"></div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <h3>Users</h3>
+          <div class="small">View registered users, saved passages and attempts (localStorage)</div>
+          <div id="userList" class="list" style="margin-top:8px"></div>
+        </aside>
+      </div>
+      <div style="margin-top:12px" class="card">
+        <button id="logoutBtn" class="ghost">Logout</button>
+        <div class="small" style="margin-top:8px">Tip: You can export passage list from console or implement server-side export later.</div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+(function(){
+  const ADMIN_PASSWORD = 'admin@123'; // change this string if you want a different default admin password
+  const PASSAGES_KEY = 'atm_passages_v1';
+  const USERS_KEY = 'atm_users_v1';
+
+  const loginCard = document.getElementById('loginCard'), dash = document.getElementById('dash');
+  const adminPass = document.getElementById('adminPass'), adminLogin = document.getElementById('adminLogin');
+  const passTitle = document.getElementById('passTitle'), passLang = document.getElementById('passLang'), passText = document.getElementById('passText');
+  const addPass = document.getElementById('addPass'), passList = document.getElementById('passList'), refreshList = document.getElementById('refreshList');
+  const userList = document.getElementById('userList'), logoutBtn = document.getElementById('logoutBtn');
+
+  adminLogin.addEventListener('click', ()=>{
+    if(adminPass.value === ADMIN_PASSWORD){
+      loginCard.classList.add('hide'); dash.classList.remove('hide');
+      loadPassages(); loadUsers();
+    } else alert('Wrong admin password.');
+  });
+
+  logoutBtn.addEventListener('click', ()=>{
+    dash.classList.add('hide'); loginCard.classList.remove('hide'); adminPass.value='';
+  });
+
+  addPass.addEventListener('click', ()=>{
+    const title = passTitle.value.trim(); const text = passText.value.trim(); const lang = passLang.value;
+    if(!title || !text) return alert('Title and text required.');
+    const all = JSON.parse(localStorage.getItem(PASSAGES_KEY) || '[]');
+    const item = { id:'g_'+Date.now(), title, text, lang };
+    all.unshift(item); localStorage.setItem(PASSAGES_KEY, JSON.stringify(all));
+    passTitle.value=''; passText.value=''; loadPassages(); alert('Added');
+  });
+
+  refreshList.addEventListener('click', loadPassages);
+
+  function loadPassages(){
+    passList.innerHTML='';
+    const arr = JSON.parse(localStorage.getItem(PASSAGES_KEY) || '[]');
+    if(arr.length===0) passList.innerHTML = '<div class="small">No passages yet</div>';
+    arr.forEach(it=>{
+      const div = document.createElement('div'); div.className='item';
+      div.innerHTML = `<div style="font-weight:700">${escapeHtml(it.title)} <small style="color:#2b6f79">(${it.lang})</small></div>
+      <div class="small" style="margin-top:6px">${escapeHtml(it.text.slice(0,200))}${it.text.length>200?'...':''}</div>`;
+      const btns = document.createElement('div'); btns.style.marginTop='8px';
+      const edit = document.createElement('button'); edit.textContent='Edit'; edit.className='ghost'; edit.onclick = ()=> editPassage(it);
+      const del = document.createElement('button'); del.textContent='Delete'; del.className='ghost'; del.style.marginLeft='6px'; del.onclick = ()=> { if(confirm('Delete?')){ deletePass(it.id); } };
+      btns.appendChild(edit); btns.appendChild(del); div.appendChild(btns); passList.appendChild(div);
+    });
+  }
+
+  function editPassage(item){
+    const newTitle = prompt('Edit title', item.title); if(newTitle===null) return;
+    const newText = prompt('Edit text (replace)', item.text); if(newText===null) return;
+    const arr = JSON.parse(localStorage.getItem(PASSAGES_KEY) || '[]');
+    const idx = arr.findIndex(x=>x.id===item.id); if(idx<0) return alert('Not found');
+    arr[idx].title = newTitle; arr[idx].text = newText; localStorage.setItem(PASSAGES_KEY, JSON.stringify(arr));
+    loadPassages(); alert('Updated');
+  }
+
+  function deletePass(id){
+    const arr = JSON.parse(localStorage.getItem(PASSAGES_KEY) || '[]');
+    localStorage.setItem(PASSAGES_KEY, JSON.stringify(arr.filter(x=>x.id!==id)));
+    loadPassages();
+  }
+
+  function loadUsers(){
+    userList.innerHTML = '';
+    const all = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    if(all.length===0){ userList.innerHTML = '<div class="small">No users registered yet</div>'; return; }
+    all.forEach(u=>{
+      const div = document.createElement('div'); div.className='item';
+      div.innerHTML = `<div style="font-weight:700">${escapeHtml(u.name)} <small style="color:#2b6f79">${escapeHtml(u.email)}</small></div>`;
+      const btns = document.createElement('div'); btns.style.marginTop='6px';
+      const viewSaved = document.createElement('button'); viewSaved.textContent='Saved'; viewSaved.className='ghost'; viewSaved.onclick = ()=> showSaved(u);
+      const viewAttempts = document.createElement('button'); viewAttempts.textContent='Attempts'; viewAttempts.className='ghost'; viewAttempts.style.marginLeft='6px'; viewAttempts.onclick = ()=> showAttempts(u);
+      btns.appendChild(viewSaved); btns.appendChild(viewAttempts); div.appendChild(btns); userList.appendChild(div);
+    });
+  }
+
+  function showSaved(u){
+    const saved = u.saved && u.saved.length ? u.saved : [];
+    alert('Saved passages for '+u.name+':\n\n' + (saved.map(s=>s.title+': '+s.text.slice(0,120)).join('\n\n') || 'None'));
+  }
+  function showAttempts(u){
+    const attempts = u.attempts && u.attempts.length ? u.attempts : [];
+    alert('Attempts for '+u.name+':\n\n' + (attempts.map(a=>'['+a.timestamp+'] WPM:'+a.wpm+' ACC:'+a.accuracy+'%').join('\n') || 'None'));
+  }
+
+  function escapeHtml(s){ return (s+'').replace(/[&<>"']/g,function(m){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])}); }
+
+  // ensure arrays exist
+  if(!localStorage.getItem(PASSAGES_KEY)) localStorage.setItem(PASSAGES_KEY, JSON.stringify([]));
+  if(!localStorage.getItem(USERS_KEY)) localStorage.setItem(USERS_KEY, JSON.stringify([]));
+
+})();
+</script>
+</body>
+</html>
