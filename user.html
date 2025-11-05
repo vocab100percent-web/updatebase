@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Apna Typing Master — User</title>
+  <style>
+    :root{--accent:#2f66f0;--muted:#27535f;--bg:#f7fbff;--card:#fff;--radius:10px}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Roboto,Arial;background:var(--bg);color:#08383d;}
+    .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(90deg,#fff,#f3fbff);box-shadow:0 6px 20px rgba(20,30,40,0.04)}
+    .links a{margin-left:10px;text-decoration:none;color:var(--accent);padding:6px 10px;border-radius:8px;border:1px solid rgba(47,102,240,0.08)}
+    .container{max-width:1100px;margin:22px auto;padding:18px}
+    .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 10px 30px rgba(20,30,40,0.05)}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:16px}
+    .section-title{font-size:18px;color:var(--accent);margin:0 0 10px}
+    label{display:block;margin-top:8px;font-size:13px;color:#2b6f79}
+    select,input,textarea,button{font-size:15px;padding:10px;border-radius:8px;border:1px solid #e1eef2}
+    textarea{min-height:120px;resize:vertical}
+    .controls{display:flex;gap:8px;margin-top:10px}
+    .btn{background:var(--accent);color:#fff;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .ghost{background:transparent;border:1px solid #e6f1f2;padding:10px;border-radius:8px;cursor:pointer}
+    .small{font-size:13px;color:#2b6f79}
+    .passage{min-height:120px;padding:10px;border-radius:8px;border:1px dashed #dbeff0;background:#fcfeff;white-space:pre-wrap;overflow:auto}
+    .typing{width:100%;min-height:160px;padding:12px;border-radius:8px;border:1px solid #d7e9ea;font-size:17px;line-height:1.6}
+    .result{margin-top:12px;padding:12px;border-radius:8px;background:#fff;border:1px solid #e6f1f2}
+    .hide{display:none}
+    @media(max-width:900px){ .grid{grid-template-columns:1fr} .topbar{flex-wrap:wrap} }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div><strong>Apna Typing Master</strong></div>
+    <div class="links">
+      <a href="index.html">Home</a>
+      <a href="admin.html">Admin</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="authCard" class="card">
+      <h2 class="section-title">User — Sign up / Login</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <label>Name</label>
+          <input id="name" placeholder="Full name" />
+          <label>Email</label>
+          <input id="email" placeholder="you@example.com" />
+          <label>Password</label>
+          <input id="password" type="password" placeholder="Choose a password" />
+        </div>
+        <div style="width:320px">
+          <label></label>
+          <div style="height:8px"></div>
+          <button id="signupBtn" class="btn">Sign up</button>
+          <div style="height:8px"></div>
+          <button id="loginBtn" class="ghost">Login</button>
+          <div style="height:14px"></div>
+          <div class="small">After signup/login you'll be redirected to the typing interface below.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="typingCard" class="card" style="margin-top:16px" aria-hidden="true">
+      <h2 class="section-title">Typing Test</h2>
+
+      <div class="grid">
+        <section>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+            <div class="small">User: <span id="userLabel">Not logged in</span></div>
+            <div style="margin-left:auto" class="small">Mode: <b id="mode">english</b></div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <label style="flex:0 0 200px">Language</label>
+            <select id="language">
+              <option value="english">English</option>
+              <option value="hindi">Hindi (Unicode)</option>
+            </select>
+            <label style="margin-left:6px">Timer</label>
+            <select id="timer">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="15">15</option>
+            </select>
+            <button id="startBtn" class="btn">Start</button>
+            <button id="resetBtn" class="ghost">Reset</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="font-weight:600;margin-bottom:6px">Passage</div>
+            <div id="passage" class="passage"></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="font-weight:600;margin-bottom:6px">Typing Area</div>
+            <textarea id="typing" class="typing" placeholder="Type here..." disabled></textarea>
+          </div>
+
+          <div class="result hide" id="resultBox">
+            <div><strong>Result</strong></div>
+            <pre id="resultText" style="white-space:pre-wrap"></pre>
+            <div style="display:flex;gap:8px">
+              <button id="exportBtn" class="btn">Export JSON</button>
+              <button id="saveAttemptBtn" class="ghost">Save Attempt</button>
+              <button id="logoutBtn" class="ghost" style="margin-left:auto">Logout</button>
+            </div>
+          </div>
+        </section>
+
+        <aside>
+          <div style="font-weight:600">Controls</div>
+          <div class="small" style="margin-top:8px">Paste custom passage to use during tests</div>
+          <textarea id="customPass" placeholder="Paste exam passage (English or Hindi)..."></textarea>
+          <div class="controls">
+            <button id="setPass" class="btn">Set Passage</button>
+            <button id="savePass" class="ghost">Save Passage</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="font-weight:600">Saved passages</div>
+            <div id="savedList" style="margin-top:8px"></div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="font-weight:600">Upload font</div>
+            <div class="small">Upload .ttf/.woff/.otf to apply to passage & typing area</div>
+            <input id="fontFile" type="file" accept=".ttf,.woff,.otf" />
+            <div id="fontPreview" style="margin-top:8px;padding:10px;border-radius:8px;border:1px solid #e6f1f2">Preview: नमस्ते — The quick brown fox</div>
+          </div>
+
+        </aside>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  // LocalStorage keys
+  const USERS_KEY = 'atm_users_v1';      // array of users {id,name,email,password, savedPassages:[], attempts:[]}
+  const PASSAGES_KEY = 'atm_passages_v1';// shared passages saved by admin
+  // load or init
+  const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+  const passages = JSON.parse(localStorage.getItem(PASSAGES_KEY) || '[]');
+  // UI refs
+  const nameEl = document.getElementById('name'), emailEl = document.getElementById('email'), passEl = document.getElementById('password');
+  const signupBtn = document.getElementById('signupBtn'), loginBtn = document.getElementById('loginBtn');
+  const authCard = document.getElementById('authCard'), typingCard = document.getElementById('typingCard');
+  const userLabel = document.getElementById('userLabel'), languageEl = document.getElementById('language'), timerEl = document.getElementById('timer');
+  const startBtn = document.getElementById('startBtn'), resetBtn = document.getElementById('resetBtn');
+  const passageEl = document.getElementById('passage'), typingEl = document.getElementById('typing');
+  const customPass = document.getElementById('customPass'), setPass = document.getElementById('setPass'), savePass = document.getElementById('savePass'), savedList = document.getElementById('savedList');
+  const fontFile = document.getElementById('fontFile'), fontPreview = document.getElementById('fontPreview');
+  const resultBox = document.getElementById('resultBox'), resultText = document.getElementById('resultText');
+  const exportBtn = document.getElementById('exportBtn'), saveAttemptBtn = document.getElementById('saveAttemptBtn'), logoutBtn = document.getElementById('logoutBtn');
+
+  // runtime state
+  let currentUser = JSON.parse(sessionStorage.getItem('atm_current_user') || 'null'); // store minimal in session
+  let currentPassage = 'Type or paste an exam passage and click Set Passage.';
+  let timerSeconds = Number(timerEl.value) * 60;
+  let timerInterval = null, isRunning=false, startTime=null, endTime=null, typedText='';
+
+  // init
+  passageEl.textContent = currentPassage;
+  loadSavedPassages();
+  applyUserState();
+
+  // helper storage functions
+  function saveUsers(arr){ localStorage.setItem(USERS_KEY, JSON.stringify(arr)); }
+  function savePassages(arr){ localStorage.setItem(PASSAGES_KEY, JSON.stringify(arr)); }
+
+  // signup
+  signupBtn.addEventListener('click', ()=>{
+    const name = nameEl.value.trim(), email = emailEl.value.trim(), pw = passEl.value;
+    if(!name || !email || !pw) return alert('Please fill name, email and password.');
+    const all = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    if(all.find(u=>u.email === email)) return alert('Email already registered. Please login.');
+    const user = { id: 'u_'+Date.now(), name, email, password: pw, saved: [], attempts: [] };
+    all.push(user);
+    saveUsers(all);
+    sessionStorage.setItem('atm_current_user', JSON.stringify({id:user.id, name:user.name, email:user.email}));
+    currentUser = {id:user.id, name:user.name, email:user.email};
+    alert('Signed up and logged in.');
+    applyUserState();
+  });
+
+  // login
+  loginBtn.addEventListener('click', ()=>{
+    const email = emailEl.value.trim(), pw = passEl.value;
+    if(!email || !pw) return alert('Enter email & password to login.');
+    const all = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    const u = all.find(x=>x.email===email && x.password===pw);
+    if(!u) return alert('Incorrect credentials.');
+    sessionStorage.setItem('atm_current_user', JSON.stringify({id:u.id,name:u.name,email:u.email}));
+    currentUser = {id:u.id,name:u.name,email:u.email};
+    alert('Logged in.');
+    applyUserState();
+  });
+
+  logoutBtn.addEventListener('click', ()=>{
+    sessionStorage.removeItem('atm_current_user');
+    currentUser = null;
+    applyUserState();
+  });
+
+  function applyUserState(){
+    if(currentUser){
+      authCard.style.display='none';
+      typingCard.removeAttribute('aria-hidden');
+      typingCard.style.display='block';
+      userLabel.textContent = currentUser.name + ' ('+currentUser.email+')';
+      // load a default passage from global passages if any
+      const global = JSON.parse(localStorage.getItem('atm_passages_v1') || '[]');
+      if(global && global.length>0 && currentPassage.includes('Type or paste')) currentPassage = global[0].text;
+      passageEl.textContent = currentPassage;
+      loadSavedPassages(); // show user's saved + global
+    } else {
+      authCard.style.display='block';
+      typingCard.style.display='none';
+    }
+  }
+
+  // set & save passage (user-side saved)
+  setPass.addEventListener('click', ()=>{
+    const v = customPass.value.trim();
+    if(!v) return alert('Paste a passage first');
+    currentPassage = v;
+    passageEl.textContent = currentPassage;
+    alert('Passage set.');
+  });
+
+  savePass.addEventListener('click', ()=>{
+    if(!currentUser) return alert('Login to save passages.');
+    const v = customPass.value.trim();
+    if(!v) return alert('Paste a passage first');
+    // store in user object
+    const all = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    const idx = all.findIndex(u=>u.id===currentUser.id);
+    if(idx<0) return alert('User not found.');
+    const title = prompt('Title for this passage', 'My Passage') || 'My Passage';
+    const item = { id:'p_'+Date.now(), title, text:v };
+    all[idx].saved = all[idx].saved || [];
+    all[idx].saved.unshift(item);
+    saveUsers(all);
+    loadSavedPassages();
+    alert('Saved to your account.');
+  });
+
+  function loadSavedPassages(){
+    savedList.innerHTML='';
+    // show user's saved plus global admin passages
+    const global = JSON.parse(localStorage.getItem(PASSAGES_KEY) || '[]');
+    const usersArr = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    if(currentUser){
+      const u = usersArr.find(x=>x.id===currentUser.id);
+      if(u && u.saved && u.saved.length>0){
+        const h = document.createElement('div'); h.textContent='Your saved:'; h.style.fontWeight='600'; savedList.appendChild(h);
+        u.saved.forEach(it=> {
+          const el = document.createElement('div'); el.style.padding='8px'; el.style.border='1px solid #e6f1f2'; el.style.borderRadius='8px'; el.style.marginTop='8px';
+          el.innerHTML = `<div style="font-weight:600">${escapeHtml(it.title)}</div><div style="margin-top:6px" class="small">${escapeHtml(it.text.slice(0,120))}${it.text.length>120?'...':''}</div>`;
+          const btns = document.createElement('div'); btns.style.marginTop='6px';
+          const use = document.createElement('button'); use.textContent='Use'; use.className='ghost'; use.onclick = ()=>{ currentPassage=it.text; passageEl.textContent=currentPassage; alert('Loaded'); };
+          const del = document.createElement('button'); del.textContent='Delete'; del.className='ghost'; del.style.marginLeft='6px'; del.onclick = ()=>{ if(confirm('Delete?')){ u.saved = u.saved.filter(p=>p.id!==it.id); saveUsers(usersArr); loadSavedPassages(); } };
+          btns.appendChild(use); btns.appendChild(del); el.appendChild(btns); savedList.appendChild(el);
+        });
+      }
+    }
+    if(global && global.length>0){
+      const h2 = document.createElement('div'); h2.textContent='Exam passages:'; h2.style.fontWeight='600'; h2.style.marginTop='10px'; savedList.appendChild(h2);
+      global.forEach(it=>{
+        const el = document.createElement('div'); el.style.padding='8px'; el.style.border='1px solid #e6f1f2'; el.style.borderRadius='8px'; el.style.marginTop='8px';
+        el.innerHTML = `<div style="font-weight:600">${escapeHtml(it.title)}</div><div style="margin-top:6px" class="small">${escapeHtml(it.text.slice(0,120))}${it.text.length>120?'...':''}</div>`;
+        const btns = document.createElement('div'); btns.style.marginTop='6px';
+        const use = document.createElement('button'); use.textContent='Use'; use.className='ghost'; use.onclick = ()=>{ currentPassage=it.text; passageEl.textContent=currentPassage; alert('Loaded'); };
+        btns.appendChild(use); el.appendChild(btns); savedList.appendChild(el);
+      });
+    }
+    if(savedList.innerHTML==='') savedList.innerHTML='<div class="small">No saved passages yet.</div>';
+  }
+
+  // font upload
+  fontFile.addEventListener('change', (e)=>{
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const url = URL.createObjectURL(f); const name = 'f'+Date.now();
+    const style = document.createElement('style'); style.innerHTML = `@font-face{font-family:${name};src:url('${url}');} .user-font{font-family:${name}, serif;}`;
+    document.head.appendChild(style);
+    passageEl.classList.add('user-font'); typingEl.classList.add('user-font'); fontPreview.style.fontFamily = name;
+    alert('Font uploaded and applied. For legacy Kruti Dev additional converter may be required.');
+  });
+
+  // Typing test logic
+  startBtn.addEventListener('click', ()=>{
+    if(!currentUser) return alert('Please sign up / login to take tests.');
+    timerSeconds = Number(timerEl.value) * 60;
+    typingEl.disabled = false; typingEl.value = ''; typedText=''; startTime = Date.now(); endTime=null; isRunning=true; resultBox.classList.add('hide');
+    typingEl.focus();
+    timerInterval = setInterval(()=> {
+      timerSeconds--; updateTimerDisplay();
+      if(timerSeconds<=0){ finishTest(); }
+    },1000);
+  });
+
+  resetBtn.addEventListener('click', ()=> {
+    clearInterval(timerInterval); isRunning=false; typingEl.disabled=true; timerSeconds = Number(timerEl.value) * 60; updateTimerDisplay(); resultBox.classList.add('hide');
+  });
+
+  function updateTimerDisplay(){ /* optional: update UI if you add a display */ }
+
+  typingEl.addEventListener('input', (e)=> typedText = e.target.value );
+
+  function finishTest(){
+    clearInterval(timerInterval); isRunning=false; typingEl.disabled=true; endTime = Date.now();
+    computeResult();
+  }
+
+  // compute result
+  function computeResult(){
+    const target = currentPassage.replace(/\r/g,'');
+    const typed = typedText.replace(/\r/g,'');
+    let correctChars=0; const errors=[];
+    for(let i=0;i<typed.length;i++){ if(typed[i]===target[i]) correctChars++; else errors.push({pos:i, expected: target[i]||'', got: typed[i]||''}); }
+    const accuracy = target.length ? Math.max(0, (correctChars/target.length)*100) : 0;
+    const timeSec = Math.round(((endTime||Date.now()) - (startTime||Date.now()))/1000) || 0;
+    const minutes = Math.max(timeSec/60, 1/60);
+    let wpm=0, cpm=0, words=0;
+    if(languageEl.value==='english'){ words = typed.trim().split(/\s+/).filter(Boolean).length; wpm = Math.round(words/minutes); cpm = Math.round(typed.length/minutes); }
+    else { cpm = Math.round(typed.length/minutes); wpm = Math.round((typed.length/5)/minutes); }
+    const res = { language: languageEl.value, timeSec, wpm, cpm, accuracy: Number(accuracy.toFixed(2)), correctChars, totalChars: target.length, words, errors, timestamp: new Date().toISOString(), passage: currentPassage };
+    showResult(res);
+    // save attempt to user's record
+    if(currentUser){
+      const all = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+      const idx = all.findIndex(u=>u.id===currentUser.id);
+      if(idx>=0){ all[idx].attempts = all[idx].attempts || []; all[idx].attempts.unshift(res); saveUsers(all); }
+    }
+  }
+
+  function showResult(res){
+    resultText.textContent = JSON.stringify(res, null, 2);
+    resultBox.classList.remove('hide');
+  }
+
+  exportBtn.addEventListener('click', ()=>{
+    const txt = resultText.textContent; if(!txt) return alert('Run a test first.');
+    const blob = new Blob([txt], {type:'application/json'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='typing_result_'+Date.now()+'.json'; a.click();
+  });
+
+  saveAttemptBtn.addEventListener('click', ()=>{
+    if(!currentUser) return alert('Not logged in.');
+    alert('Attempt already saved to your account attempts (local).');
+  });
+
+  // small helper
+  function escapeHtml(s){ return (s+'').replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]) }); }
+
+  // preload some sample passages if none exist (admin would normally add these)
+  (function preload(){
+    const has = JSON.parse(localStorage.getItem('atm_passages_v1') || '[]');
+    if(has.length===0){
+      const sample = [
+        {id:'g1', title:'English — Sample Short', text:'The quick brown fox jumps over the lazy dog. Practice typing with exam-like passages.'},
+        {id:'g2', title:'Hindi — नमूना अनुच्छेद', text:'यह एक हिंदी नमूना अनुच्छेद है। UPSSSC और High Court परीक्षा के लिए अभ्यास करें।'}
+      ];
+      localStorage.setItem('atm_passages_v1', JSON.stringify(sample));
+    }
+  })();
+
+})();
+</script>
+</body>
+</html>
